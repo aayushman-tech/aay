@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class 8 Alpha Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #38bdf8;
+            --text: #f1f5f9;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+        h1 { color: var(--accent); text-align: center; margin-bottom: 30px; }
+        
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        /* Pomodoro Styling */
+        .timer-display {
+            font-size: 3rem;
+            text-align: center;
+            font-weight: bold;
+            margin: 10px 0;
+            color: var(--accent);
+        }
+        .btn-group { display: flex; justify-content: center; gap: 10px; }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .btn-start { background: #22c55e; color: white; }
+        .btn-reset { background: #ef4444; color: white; }
+
+        /* Task List */
+        input[type="text"] {
+            width: 70%;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            margin-bottom: 10px;
+        }
+        .task-item {
+            background: #334155;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Flashcard Area */
+        #flashcard-display {
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: #334155;
+            border-radius: 10px;
+            margin-top: 10px;
+            cursor: pointer;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1><i class="fas fa-rocket"></i> Class 8 Topper's Hub</h1>
+
+    <div class="grid">
+        <div class="card">
+            <h3><i class="fas fa-clock"></i> Deep Work Timer</h3>
+            <div class="timer-display" id="timer">25:00</div>
+            <div class="btn-group">
+                <button class="btn-start" onclick="startTimer()">Start</button>
+                <button class="btn-reset" onclick="resetTimer()">Reset</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-list-check"></i> Focus Goals</h3>
+            <input type="text" id="taskInput" placeholder="Enter chapter name...">
+            <button class="btn-start" onclick="addTask()">Add</button>
+            <div id="taskList"></div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-brain"></i> Active Recall Flashcard</h3>
+            <div id="flashcard-display" onclick="flipCard()">
+                Click to add a question!
+            </div>
+            <br>
+            <input type="text" id="cardQ" placeholder="Question (e.g. What is Cytoplasm?)">
+            <input type="text" id="cardA" placeholder="Answer...">
+            <button class="btn-start" style="width:100%; margin-top:5px;" onclick="saveCard()">Save Card</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- TIMER LOGIC ---
+    let timeLeft = 25 * 60;
+    let timerId = null;
+
+    function updateDisplay() {
+        const mins = Math.floor(timeLeft / 60);
+        const secs = timeLeft % 60;
+        document.getElementById('timer').innerText = 
+            `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+        if (timerId) return;
+        timerId = setInterval(() => {
+            timeLeft--;
+            updateDisplay();
+            if (timeLeft === 0) {
+                clearInterval(timerId);
+                alert("Deep Work session over! Take a 5 min break.");
+            }
+        }, 1000);
+    }
+
+    function resetTimer() {
+        clearInterval(timerId);
+        timerId = null;
+        timeLeft = 25 * 60;
+        updateDisplay();
+    }
+
+    // --- TASK LOGIC ---
+    function addTask() {
+        const input = document.getElementById('taskInput');
+        if (!input.value) return;
+        const div = document.createElement('div');
+        div.className = 'task-item';
+        div.innerHTML = `<span>${input.value}</span> <i class="fas fa-check" onclick="this.parentElement.remove()"></i>`;
+        document.getElementById('taskList').appendChild(div);
+        input.value = '';
+    }
+
+    // --- FLASHCARD LOGIC ---
+    let currentCard = { q: "No cards saved!", a: "Add one below." };
+    let showingAnswer = false;
+
+    function saveCard() {
+        const q = document.getElementById('cardQ').value;
+        const a = document.getElementById('cardA').value;
+        if(!q || !a) return;
+        currentCard = { q, a };
+        document.getElementById('flashcard-display').innerText = q;
+        document.getElementById('cardQ').value = '';
+        document.getElementById('cardA').value = '';
+        showingAnswer = false;
+    }
+
+    function flipCard() {
+        const display = document.getElementById('flashcard-display');
+        if (showingAnswer) {
+            display.innerText = currentCard.q;
+        } else {
+            display.innerText = currentCard.a;
+            display.style.color = "#38bdf8";
+        }
+        showingAnswer = !showingAnswer;
+    }
+</script>
+
+</body>
+</html>
